@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
@@ -28,6 +29,7 @@ function getVSCodeCachePath() {
 }
 
 const cachePath = getVSCodeCachePath();
+mkdirSync(cachePath, { recursive: true });
 const version = process.env.VSCODE_VERSION ?? "stable";
 
 console.log(`VS Code test cache: ${cachePath}`);

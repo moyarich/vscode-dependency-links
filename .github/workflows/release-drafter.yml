@@ -65,6 +65,7 @@ jobs:
 
           echo "first-pr=$first_pr" >> "$GITHUB_OUTPUT"
           echo "from=$baseline" >> "$GITHUB_OUTPUT"
+          echo "since=$(gh api "repos/$GH_REPO/commits/$baseline" --jq .commit.committer.date)" >> "$GITHUB_OUTPUT"
 
       - name: Validate initial comparison baseline
         id: validate-baseline
@@ -100,7 +101,7 @@ jobs:
         uses: release-drafter/release-drafter@v7
         with:
           config-name: release-drafter.yml
-          from: ${{ steps.initial-baseline.outputs.from }}
+          initial-commits-since: ${{ steps.initial-baseline.outputs.since }}
 
       - name: Update draft release
         id: normal-draft
