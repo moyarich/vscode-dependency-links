@@ -41,14 +41,20 @@ const vscodeExecutablePath = await downloadAndUnzipVSCode({
 });
 
 const configPath = fileURLToPath(new URL("./.vscode-test.mjs", import.meta.url));
-const child = spawn("vscode-test", ["--config", configPath, ...process.argv.slice(2)], {
-  stdio: "inherit",
-  shell: process.platform === "win32",
-  env: {
-    ...process.env,
-    VSCODE_TEST_EXECUTABLE_PATH: vscodeExecutablePath,
+const args = ["--config", configPath, ...process.argv.slice(2)];
+const needsVirtualDisplay = process.platform === "linux" && !process.env.DISPLAY;
+const child = spawn(
+  needsVirtualDisplay ? "xvfb-run" : "vscode-test",
+  needsVirtualDisplay ? ["-a", "vscode-test", ...args] : args,
+  {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+    env: {
+      ...process.env,
+      VSCODE_TEST_EXECUTABLE_PATH: vscodeExecutablePath,
+    },
   },
-});
+);
 
 child.on("error", (error) => {
   console.error(error);
