@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
 
 function getVSCodeCachePath() {
@@ -28,6 +30,7 @@ function getVSCodeCachePath() {
 }
 
 const cachePath = getVSCodeCachePath();
+mkdirSync(cachePath, { recursive: true });
 const version = process.env.VSCODE_VERSION ?? "stable";
 
 console.log(`VS Code test cache: ${cachePath}`);
@@ -37,14 +40,21 @@ const vscodeExecutablePath = await downloadAndUnzipVSCode({
   cachePath,
 });
 
-const child = spawn("vscode-test", process.argv.slice(2), {
-  stdio: "inherit",
-  shell: process.platform === "win32",
-  env: {
-    ...process.env,
-    VSCODE_TEST_EXECUTABLE_PATH: vscodeExecutablePath,
+const configPath = fileURLToPath(new URL("./.vscode-test.mjs", import.meta.url));
+const args = ["--config", configPath, ...process.argv.slice(2)];
+const needsVirtualDisplay = process.platform === "linux" && !process.env.DISPLAY;
+const child = spawn(
+  needsVirtualDisplay ? "xvfb-run" : "vscode-test",
+  needsVirtualDisplay ? ["-a", "vscode-test", ...args] : args,
+  {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+    env: {
+      ...process.env,
+      VSCODE_TEST_EXECUTABLE_PATH: vscodeExecutablePath,
+    },
   },
-});
+);
 
 child.on("error", (error) => {
   console.error(error);
