@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
 
 function getVSCodeCachePath() {
@@ -39,7 +40,8 @@ const vscodeExecutablePath = await downloadAndUnzipVSCode({
   cachePath,
 });
 
-const child = spawn("vscode-test", process.argv.slice(2), {
+const configPath = fileURLToPath(new URL("./.vscode-test.mjs", import.meta.url));
+const child = spawn("vscode-test", ["--config", configPath, ...process.argv.slice(2)], {
   stdio: "inherit",
   shell: process.platform === "win32",
   env: {
