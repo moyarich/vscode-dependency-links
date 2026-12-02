@@ -6,7 +6,5 @@ const vscodeExecutablePath = process.env.VSCODE_TEST_EXECUTABLE_PATH ?? undefine
 export default defineConfig({
   files: fileURLToPath(new URL("../out/test/**/*.test.js", import.meta.url)),
   extensionDevelopmentPath: fileURLToPath(new URL("../", import.meta.url)),
-  useInstallation: vscodeExecutablePath
-    ? { fromPath: vscodeExecutablePath }
-    : undefined,
+  useInstallation: vscodeExecutablePath ? { fromPath: vscodeExecutablePath } : undefined,
 });
