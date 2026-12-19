@@ -25,8 +25,7 @@ on:
         default: main
         type: string
       restore-source:
-        description:
-          "Historical source: commit:<sha>, tag:<tag>, run:<id>, artifact:<id>,
+        description: "Historical source: commit:<sha>, tag:<tag>, run:<id>, artifact:<id>,
           or github-url:<supported GitHub URL>"
         required: true
         type: string
